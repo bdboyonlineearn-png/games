@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Watch Ads - GigaPub</title>
+  <style>
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans','Helvetica Neue',Arial}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;background:green;padding:20px}
+    .card{width:100%;max-width:420px;background:orange;border-radius:20px;box-shadow:0 15px 30px rgba(0,0,0,0.06);padding:28px;text-align:center}
+    .title{font-size:18px;margin-bottom:25px;color:red}
+    .btn{padding:20px 20px;border-radius:10px;border:0;font-size:16px;cursor:pointer;background:#0ea5a4;color:#fff}
+    .btn:disabled{background:#94a3b8;cursor:not-allowed}
+    .small{font-size:20px;color:#64748b;margin-top:12px}
+
+    /* Fullscreen overlay */
+    #adOverlay{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;z-index:9999;color:#fff;flex-direction:column}
+    #adTimer{position:absolute;top:14px;right:14px;background:rgba(0,0,0,0.5);padding:6px 10px;border-radius:8px;font-weight:600}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="title">Gigapub Ads</div>
+      <button id="watchBtn" class="btn">watch ads</button>
+      <div class="small">বাটনে ক্লিক করলে GigaPub Ad দেখুন</div>
+    </div>
+    
+  </div>
+
+  <!-- Fullscreen overlay -->
+  <div id="adOverlay">
+    <div id="adTimer">15</div>
+    <h2>Ad is playing...</h2>
+  </div>
+
+  <!-- Gigapub SDK -->
+  <script src="https://ad.gigapub.tech/script?id=2873"></script>
+
+  <script>
+    const overlay = document.getElementById('adOverlay');
+    const timerEl = document.getElementById('adTimer');
+    const watchBtn = document.getElementById('watchBtn');
+
+    function showOverlay(seconds, onComplete) {
+      overlay.style.display = 'flex';
+      let timeLeft = seconds;
+      timerEl.textContent = timeLeft;
+      const interval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(interval);
+          overlay.style.display = 'none';
+          if (typeof onComplete === 'function') onComplete();
+        }
+      }, 1000);
+    }
+
+    function giveReward() {
+      alert("🎉 অ্যাড দেখা শেষ — বের হতে করছে ক্লিক করুন!");
+      // এখানে আপনার রিওয়ার্ড কোড যোগ করুন (যেমন কয়েন, পয়েন্ট ইত্যাদি)
+    }
+
+    watchBtn.addEventListener('click', function(){
+      if (!window.showGiga) {
+        alert("Gigapub SDK লোড হয়নি");
+        return;
+      }
+
+      watchBtn.disabled = true; // বাটন লক
+
+      showOverlay(15, () => {
+        giveReward(); // টাইমার শেষ হলে রিওয়ার্ড
+        watchBtn.disabled = false; // বাটন আবার চালু
+      });
+
+      window.showGiga()
+        .then(() => {
+          // অ্যাড প্লে শেষ হলেও রিওয়ার্ড দেবে (যদি আগে না হয়ে থাকে)
+          console.log("Gigapub ad finished");
+        })
+        .catch(e => {
+          console.error("Gigapub ad error:", e);
+          alert("অ্যাড চালানো যায়নি");
+          overlay.style.display = 'none';
+          watchBtn.disabled = false;
+        });
+    });
+  </script>
+</body>
+</html>
